@@ -292,13 +292,13 @@ func _on_board_area_input_event(_viewport: Node, event: InputEvent, _shape_idx: 
 				# BUG When move indicators are rendered other pieces are rendered at their starting position, while
 				# retaining their correct `piece.position`
 
-				#print("Rendering move indicator at %s %s" % [potential_move, str(Utils.to_coords(potential_move))])
-				#var move_indicator: Node = move_indicator_scene.instantiate()
-				#move_indicator.position = Utils.to_coords(potential_move)
-				#move_indicator.square_alg = potential_move
-				#add_child(move_indicator)
-				#move_indicators.append(move_indicator)
-				pass
+				print("Rendering move indicator at %s %s" % [potential_move, str(Utils.alg_to_pixel_coords(potential_move))])
+				var move_indicator: Node = move_indicator_scene.instantiate()
+				move_indicator.position = Utils.alg_to_pixel_coords(potential_move)
+				move_indicator.square_alg = potential_move
+				add_child(move_indicator)
+				move_indicators.append(move_indicator)
+				# TODO Fix issue: Move indicators not shoing up when clicking a piece from another piece of the same colour
 		
 		elif clicked_piece and previously_selected_piece:
 			# A piece is already selected and the user clicks on another piece -> Cap or deselect
