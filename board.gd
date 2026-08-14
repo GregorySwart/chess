@@ -28,10 +28,12 @@ const BLACK_KING_SQUARES = ["e8"]
 @export var black_king_scene: PackedScene
 
 # Keep track of all pieces in a dict to ensure only one piece sits on a square
-@export var board_dict: Dictionary[String, Piece] = {}
-@export var move_indicators: Array[MoveIndicator] = []  # NOTE Move indicators are bugged - disabled for now
-@export var turn: String  # Whose turn is it?
-@export var last_move_dict: Dictionary[String, Variant] = {"piece": null, "origin": null, "destination": null}
+var board_dict: Dictionary[String, Piece] = {}
+var turn: String  # Whose turn is it?
+var last_move_dict: Dictionary[String, Variant] = {"piece": null, "origin": null, "destination": null}
+
+# NOTE Move indicators are disabled for now
+var move_indicators: Array[MoveIndicator] = []
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -287,18 +289,15 @@ func _on_board_area_input_event(_viewport: Node, event: InputEvent, _shape_idx: 
 			
 			var potential_moves: Array[String] = clicked_piece.get_moves(board_dict, last_move_dict)
 			for potential_move in potential_moves:
-				# TODO Fix the below move indicator logic - bugs out for some reason
-
-				# BUG When move indicators are rendered other pieces are rendered at their starting position, while
-				# retaining their correct `piece.position`
-
-				print("Rendering move indicator at %s %s" % [potential_move, str(Utils.alg_to_pixel_coords(potential_move))])
+				print(
+					"Rendering move indicator at %s %s" %
+					[potential_move, str(Utils.alg_to_pixel_coords(potential_move))]
+				)
 				var move_indicator: Node = move_indicator_scene.instantiate()
 				move_indicator.position = Utils.alg_to_pixel_coords(potential_move)
 				move_indicator.square_alg = potential_move
 				add_child(move_indicator)
 				move_indicators.append(move_indicator)
-				# TODO Fix issue: Move indicators not shoing up when clicking a piece from another piece of the same colour
 		
 		elif clicked_piece and previously_selected_piece:
 			# A piece is already selected and the user clicks on another piece -> Cap or deselect
@@ -310,15 +309,41 @@ func _on_board_area_input_event(_viewport: Node, event: InputEvent, _shape_idx: 
 			if clicked_piece.colour == turn:
 				deselect_piece(previously_selected_piece)
 				select_piece(clicked_piece)
+
+				var potential_moves: Array[String] = clicked_piece.get_moves(board_dict, last_move_dict)
+				for potential_move in potential_moves:
+					print(
+						"Rendering move indicator at %s %s" %
+						[potential_move, str(Utils.alg_to_pixel_coords(potential_move))]
+					)
+					var move_indicator: Node = move_indicator_scene.instantiate()
+					move_indicator.position = Utils.alg_to_pixel_coords(potential_move)
+					move_indicator.square_alg = potential_move
+					add_child(move_indicator)
+					move_indicators.append(move_indicator)
 				return
 			
 			if clicked_piece.colour != turn:
 				var potential_moves: Array[String] = previously_selected_piece.get_moves(board_dict, last_move_dict)
+				for potential_move in potential_moves:
+					print(
+						"Rendering move indicator at %s %s" %
+						[potential_move, str(Utils.alg_to_pixel_coords(potential_move))]
+					)
+					var move_indicator: Node = move_indicator_scene.instantiate()
+					move_indicator.position = Utils.alg_to_pixel_coords(potential_move)
+					move_indicator.square_alg = potential_move
+					add_child(move_indicator)
+					move_indicators.append(move_indicator)
+
 				if clicked_piece.square_alg in potential_moves:
 					capture_piece(previously_selected_piece, clicked_piece)
+					remove_move_indicators()
+					
 				else:
 					deselect_piece(previously_selected_piece)
 					deselect_piece(clicked_piece)
+					remove_move_indicators()
 		
 		else:
 			print("UNHANDLED CLICK!!!")
