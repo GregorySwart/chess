@@ -77,7 +77,7 @@ static func board_coords_to_alg(board_coords: Vector2i) -> String:
 
 static func update_turn(turn: String) -> String:
 	var new_turn: String = {"black": "white", "white": "black"}[turn]
-	print("Chaging turn %s -> %s" % [turn, new_turn])
+	print("Changing turn %s -> %s" % [turn, new_turn])
 	return new_turn
 
 

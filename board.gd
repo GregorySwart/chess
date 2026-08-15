@@ -27,12 +27,14 @@ const BLACK_KING_SQUARES = ["e8"]
 @export var white_king_scene: PackedScene
 @export var black_king_scene: PackedScene
 
+# TODO Refactor selected piece tracking logic
+# - Piece.square_alg and the board_dict key both represent the same data - enforce one single selected piece globally
+# - Keep one dedicated selected piece as an attribute of the board
+
 # Keep track of all pieces in a dict to ensure only one piece sits on a square
 var board_dict: Dictionary[String, Piece] = {}
 var turn: String  # Whose turn is it?
 var last_move_dict: Dictionary[String, Variant] = {"piece": null, "origin": null, "destination": null}
-
-# NOTE Move indicators are disabled for now
 var move_indicators: Array[MoveIndicator] = []
 
 # Called when the node enters the scene tree for the first time.
@@ -40,6 +42,7 @@ func _ready() -> void:
 	turn = "white"
 	board_setup()
 
+# TODO Factor board_setup out into a config
 func board_setup() -> void:
 	## Place all pieces on the board for the initial position
 
@@ -146,6 +149,11 @@ func deselect_piece(piece: Piece) -> void:
 	if piece:
 		piece.is_selected = false
 
+# TODO Refactor castling logic
+# Add checks for the following:
+# - whether rook exists at expected square
+# - whether the rook has moved
+# - whether squares between king and rook are empty
 func check_castling(piece: Piece, destination_alg: String) -> void:
 	if piece.type == "White King" and destination_alg == "g1":
 		var rook: Piece = board_dict["h1"]
@@ -205,6 +213,7 @@ func capture_piece(attacker: Piece, defender: Piece) -> void:
 	defender.queue_free()
 	$"Piece Captured".play()
 
+# TODO Refactor en passant logic - let the pawn move generator return en passant targets and handle capture in a helper
 func capture_en_passant(attacker: Piece, defender: Piece, destination_alg: String) -> void:
 	var start_position: String = attacker.square_alg
 	attacker.position = Utils.alg_to_pixel_coords(destination_alg)
@@ -219,6 +228,13 @@ func capture_en_passant(attacker: Piece, defender: Piece, destination_alg: Strin
 	defender.queue_free()
 	$"Piece Captured".play()
 
+
+# TODO Refactor this mess
+# Create helper methods:
+# - handle_empty_square_click()
+# - handle_piece_click()
+# - handle_enemy_capture()
+# - handle_en_passant()
 func _on_board_area_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
 	## Board is clicked
 	if event.is_action_pressed("left_click"):
