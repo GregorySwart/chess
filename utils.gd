@@ -75,8 +75,11 @@ static func board_coords_to_alg(board_coords: Vector2i) -> String:
 	return file + rank
 
 
-static func update_turn(turn: String) -> String:
-	var new_turn: String = {"black": "white", "white": "black"}[turn]
+static func update_turn(turn: Consts.Colour) -> Consts.Colour:
+	var new_turn: Consts.Colour = {
+		Consts.Colour.BLACK: Consts.Colour.WHITE,
+		Consts.Colour.WHITE: Consts.Colour.BLACK
+	}[turn]
 	print("Changing turn %s -> %s" % [turn, new_turn])
 	return new_turn
 

@@ -4,8 +4,8 @@ class_name WhiteBishop
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	type = "White Bishop"
-	colour = "white"
+	type = Consts.PieceType.BISHOP
+	colour = Consts.Colour.WHITE
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

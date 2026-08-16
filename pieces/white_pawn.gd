@@ -4,8 +4,8 @@ class_name WhitePawn
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	type = "White Pawn"
-	colour = "white"
+	type = Consts.PieceType.PAWN
+	colour = Consts.Colour.WHITE
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -57,7 +57,10 @@ func get_moves(board_dict: Dictionary[String, Piece], last_move: Dictionary[Stri
 	var last_move_piece: Piece = last_move["piece"]
 	if last_move_piece:  # TODO Find a more elegant way of checking if this is not the first move
 		# 1. Last move was made by an opposite-colour pawn
-		var piece_matches: bool = last_move_piece.type == "Black Pawn"
+		var piece_matches: bool = (
+			last_move_piece.type == Consts.PieceType.PAWN 
+			and last_move_piece.colour == Consts.Colour.BLACK
+		)
 		# 2. Last move destination is horizontally adjacent to current square
 		var destination_matches: bool = Utils.alg_to_board_coords(last_move["destination"])[1] == current_square[1]
 		# 3. Last move origin is the pawn base rank (i.e. last move was a pawn double-move)

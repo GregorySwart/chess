@@ -33,13 +33,13 @@ const BLACK_KING_SQUARES = ["e8"]
 
 # Keep track of all pieces in a dict to ensure only one piece sits on a square
 var board_dict: Dictionary[String, Piece] = {}
-var turn: String  # Whose turn is it?
+var turn: Consts.Colour  # Whose turn is it?
 var last_move_dict: Dictionary[String, Variant] = {"piece": null, "origin": null, "destination": null}
 var move_indicators: Array[MoveIndicator] = []
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	turn = "white"
+	turn = Consts.Colour.WHITE
 	board_setup()
 
 # TODO Factor board_setup out into a config
@@ -155,28 +155,28 @@ func deselect_piece(piece: Piece) -> void:
 # - whether the rook has moved
 # - whether squares between king and rook are empty
 func check_castling(piece: Piece, destination_alg: String) -> void:
-	if piece.type == "White King" and destination_alg == "g1":
+	if piece.type == Consts.PieceType.KING and piece.colour == Consts.Colour.WHITE and destination_alg == "g1":
 		var rook: Piece = board_dict["h1"]
 		rook.position = Utils.alg_to_pixel_coords("f1")
 		rook.square_alg = "f1"
 		rook.has_moved = true
 		board_dict.erase("h1")
 		board_dict["f1"] = rook
-	elif piece.type == "White King" and destination_alg == "c1":
+	elif piece.type == Consts.PieceType.KING and piece.colour == Consts.Colour.WHITE and destination_alg == "c1":
 		var rook: Piece = board_dict["a1"]
 		rook.position = Utils.alg_to_pixel_coords("d1")
 		rook.square_alg = "d1"
 		rook.has_moved = true
 		board_dict.erase("a1")
 		board_dict["d1"] = rook
-	elif piece.type == "Black King" and destination_alg == "g8":
+	elif piece.type == Consts.PieceType.KING and piece.colour == Consts.Colour.BLACK and destination_alg == "g8":
 		var rook: Piece = board_dict["h8"]
 		rook.position = Utils.alg_to_pixel_coords("f8")
 		rook.square_alg = "f8"
 		rook.has_moved = true
 		board_dict.erase("h8")
 		board_dict["f8"] = rook
-	elif piece.type == "Black King" and destination_alg == "c8":
+	elif piece.type == Consts.PieceType.KING and piece.colour == Consts.Colour.BLACK and destination_alg == "c8":
 		var rook: Piece = board_dict["a8"]
 		rook.position = Utils.alg_to_pixel_coords("d8")
 		rook.square_alg = "d8"
@@ -274,7 +274,9 @@ func _on_board_area_input_event(_viewport: Node, event: InputEvent, _shape_idx: 
 					var ep_double_move: bool = abs(last_move_origin_rank - last_move_dest_rank) == 2
 
 					# 2. The previously selected piece is a pawn
-					var ep_last_moved_pawn: bool = last_move_piece.type in ["White Pawn", "Black Pawn"]
+					var ep_last_moved_pawn: bool = (
+						last_move_piece.type in [Consts.PieceType.PAWN, Consts.PieceType.PAWN]
+					)
 
 					# 3. The previously selected piece is on the same rank as the piece that made the last move
 					var last_move_piece_rank: int = Utils.alg_to_board_coords(last_move_piece.square_alg)[1]

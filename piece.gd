@@ -1,10 +1,10 @@
 extends RigidBody2D
 class_name Piece
 
-@export var type: String
+@export var type: Consts.PieceType
 @export var square_alg: String
 @export var is_selected: bool = false
-@export var colour: String
+@export var colour: Consts.Colour
 @export var has_moved: bool = false
 
 # Called when the node enters the scene tree for the first time.

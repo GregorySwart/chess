@@ -4,8 +4,8 @@ class_name BlackKing
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	type = "Black King"
-	colour = "black"
+	type = Consts.PieceType.KING
+	colour = Consts.Colour.BLACK
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -38,13 +38,20 @@ func get_moves(board_dict: Dictionary[String, Piece], last_move: Dictionary[Stri
 		# 1. King's side
 		if not board_dict.get("f8") and not board_dict.get("g8") and board_dict.get("h8"):
 			var corner_piece: Piece = board_dict["h8"]
-			if corner_piece.type == "Black Rook" and not corner_piece.has_moved:
+			if (corner_piece.type == Consts.PieceType.ROOK 
+				and corner_piece.colour == Consts.Colour.BLACK 
+				and not corner_piece.has_moved
+			):
 				potential_moves.append("g8")
 
 		# 2. Queen's side
 		if board_dict.get("a8") and not board_dict.get("b8") and not board_dict.get("c8") and not board_dict.get("d8"):
 			var corner_piece: Piece = board_dict["a8"]
-			if corner_piece.type == "Black Rook" and not corner_piece.has_moved:
+			if (
+				corner_piece.type == Consts.PieceType.ROOK 
+				and corner_piece.colour == Consts.Colour.BLACK 
+				and not corner_piece.has_moved
+			):
 				potential_moves.append("c8")
 
 
