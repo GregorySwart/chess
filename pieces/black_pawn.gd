@@ -12,7 +12,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	super(delta)
 
-func get_moves(board_dict: Dictionary[String, Piece], last_move: Dictionary[String, Variant]) -> Array[String]:
+func get_moves(
+	board_dict: Dictionary[String, Piece],
+	last_move_piece: Piece,
+	last_move_origin: String,
+	last_move_destination: String,
+) -> Array[String]:
 	var potential_moves: Array[String] = []
 	
 	var current_square: Vector2i = Utils.alg_to_board_coords(square_alg)
@@ -54,7 +59,6 @@ func get_moves(board_dict: Dictionary[String, Piece], last_move: Dictionary[Stri
 				potential_moves.append(target_square_alg)
 
 	# Check en passant conditions
-	var last_move_piece: Piece = last_move["piece"]
 	if last_move_piece:  # TODO Find a more elegant way of checking if this is not the first move
 		# 1. Last move was made by an opposite-colour pawn
 		var piece_matches: bool = (
@@ -62,9 +66,9 @@ func get_moves(board_dict: Dictionary[String, Piece], last_move: Dictionary[Stri
 			and last_move_piece.colour == Consts.Colour.WHITE
 		)
 		# 2. Last move destination is horizontally adjacent to current square
-		var destination_matches: bool = Utils.alg_to_board_coords(last_move["destination"])[1] == current_square[1]
+		var destination_matches: bool = Utils.alg_to_board_coords(last_move_destination)[1] == current_square[1]
 		# 3. Last move origin is the pawn base rank (i.e. last move was a pawn double-move)
-		var origin_matches: bool = Utils.alg_to_board_coords(last_move["origin"])[1] == 2
+		var origin_matches: bool = Utils.alg_to_board_coords(last_move_origin)[1] == 2
 		# 4. The current piece is on the 5th rank
 		var on_fourth_rank: bool = current_square[1] == 4
 		

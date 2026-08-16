@@ -34,7 +34,9 @@ const BLACK_KING_SQUARES = ["e8"]
 # Keep track of all pieces in a dict to ensure only one piece sits on a square
 var board_dict: Dictionary[String, Piece] = {}
 var turn: Consts.Colour  # Whose turn is it?
-var last_move_dict: Dictionary[String, Variant] = {"piece": null, "origin": null, "destination": null}
+var last_move_piece: Piece
+var last_move_origin: String
+var last_move_destination: String
 var move_indicators: Array[MoveIndicator] = []
 
 # Called when the node enters the scene tree for the first time.
@@ -92,7 +94,10 @@ func _process(_delta: float) -> void:
 			print("Selected piece: %s (%s)" % [currently_selected_piece.type, currently_selected_piece])
 			print("Piece.square_alg: %s" % currently_selected_piece.square_alg)
 			print("Piece.position: %s" % currently_selected_piece.position)
-			print("Potential moves: %s" % str(currently_selected_piece.get_moves(board_dict, last_move_dict)))
+			var potential_moves: Array[String]
+			potential_moves = currently_selected_piece.get_moves(
+				board_dict, last_move_piece, last_move_origin, last_move_destination)
+			print("Potential moves: %s" % str(potential_moves))
 			
 		else:
 			print("No piece selected")
@@ -106,7 +111,10 @@ func _process(_delta: float) -> void:
 	if Input.is_action_pressed("m"):
 		var currently_selected_piece: Piece = get_selected_piece()
 		if currently_selected_piece:
-			print("Potential moves: %s" % str(currently_selected_piece.get_moves(board_dict, last_move_dict)))
+			var potential_moves: Array[String]
+			potential_moves = currently_selected_piece.get_moves(
+				board_dict, last_move_piece, last_move_origin, last_move_destination)
+			print("Potential moves: %s" % str(potential_moves))
 			
 	if Input.is_action_pressed("b"):
 		print("Total pieces in board_dict: %d" % len(board_dict))
@@ -192,7 +200,9 @@ func move_piece(piece: Piece, destination_alg: String) -> void:
 	piece.has_moved = true
 	board_dict.erase(start_position)
 	board_dict[destination_alg] = piece
-	last_move_dict = {"piece": piece, "origin": start_position, "destination": destination_alg}
+	last_move_piece = piece
+	last_move_origin = start_position
+	last_move_destination = destination_alg
 
 	check_castling(piece, destination_alg)
 
@@ -206,7 +216,9 @@ func capture_piece(attacker: Piece, defender: Piece) -> void:
 	attacker.square_alg = destination_alg
 	board_dict.erase(start_position)
 	board_dict[destination_alg] = attacker
-	last_move_dict = {"piece": attacker, "origin": start_position, "destination": destination_alg}
+	last_move_piece = attacker
+	last_move_origin = start_position
+	last_move_destination = destination_alg
 
 	turn = Utils.update_turn(turn)
 	deselect_piece(attacker)
@@ -220,7 +232,9 @@ func capture_en_passant(attacker: Piece, defender: Piece, destination_alg: Strin
 	attacker.square_alg = destination_alg
 	board_dict.erase(start_position)
 	board_dict[destination_alg] = attacker
-	last_move_dict = {"piece": attacker, "origin": start_position, "destination": destination_alg}
+	last_move_piece = attacker
+	last_move_origin = start_position
+	last_move_destination = destination_alg
 
 	turn = Utils.update_turn(turn)
 	deselect_piece(attacker)
@@ -258,19 +272,20 @@ func _on_board_area_input_event(_viewport: Node, event: InputEvent, _shape_idx: 
 		elif not clicked_piece and previously_selected_piece:
 			# A piece is already selected and the user clicks on an empty square -> Move or deselect or en passant
 			
-			var potential_moves: Array[String] = previously_selected_piece.get_moves(board_dict, last_move_dict)
+			var potential_moves: Array[String]
+			potential_moves = previously_selected_piece.get_moves(
+				board_dict, last_move_piece, last_move_origin, last_move_destination)
 			if alg in potential_moves:
 				# Check en passant conditions:
 
-				var last_move_piece: Piece = last_move_dict["piece"]
 				if last_move_piece:
 
 					# 1. Last move was made by a piece of an opposing colour to the previously selected piece
 					var ep_opp_colour: bool = previously_selected_piece.colour != last_move_piece.colour
 
 					# 1. Last move was a double move
-					var last_move_origin_rank: int = Utils.alg_to_board_coords(last_move_dict["origin"])[1]
-					var last_move_dest_rank: int = Utils.alg_to_board_coords(last_move_dict["destination"])[1]
+					var last_move_origin_rank: int = Utils.alg_to_board_coords(last_move_origin)[1]
+					var last_move_dest_rank: int = Utils.alg_to_board_coords(last_move_destination)[1]
 					var ep_double_move: bool = abs(last_move_origin_rank - last_move_dest_rank) == 2
 
 					# 2. The previously selected piece is a pawn
@@ -305,7 +320,10 @@ func _on_board_area_input_event(_viewport: Node, event: InputEvent, _shape_idx: 
 			
 			select_piece(clicked_piece)
 			
-			var potential_moves: Array[String] = clicked_piece.get_moves(board_dict, last_move_dict)
+			var potential_moves: Array[String]
+			potential_moves = clicked_piece.get_moves(
+				board_dict, last_move_piece, last_move_origin, last_move_destination)
+			
 			for potential_move in potential_moves:
 				print(
 					"Rendering move indicator at %s %s" %
@@ -328,7 +346,9 @@ func _on_board_area_input_event(_viewport: Node, event: InputEvent, _shape_idx: 
 				deselect_piece(previously_selected_piece)
 				select_piece(clicked_piece)
 
-				var potential_moves: Array[String] = clicked_piece.get_moves(board_dict, last_move_dict)
+				var potential_moves: Array[String]
+				potential_moves = clicked_piece.get_moves(
+					board_dict, last_move_piece, last_move_origin, last_move_destination)
 				for potential_move in potential_moves:
 					print(
 						"Rendering move indicator at %s %s" %
@@ -342,7 +362,9 @@ func _on_board_area_input_event(_viewport: Node, event: InputEvent, _shape_idx: 
 				return
 			
 			if clicked_piece.colour != turn:
-				var potential_moves: Array[String] = previously_selected_piece.get_moves(board_dict, last_move_dict)
+				var potential_moves: Array[String]
+				potential_moves = previously_selected_piece.get_moves(
+					board_dict, last_move_piece, last_move_origin, last_move_destination)
 				for potential_move in potential_moves:
 					print(
 						"Rendering move indicator at %s %s" %
