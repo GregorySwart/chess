@@ -54,6 +54,7 @@ static func alg_to_pixel_coords(alg: String) -> Vector2:
 
 static func alg_to_board_coords(alg: String) -> Vector2i:
 	# Convert algebraic notation to 'board coordinates' e.g. "a1" -> (1, 1), "b3" -> (2, 3) etc.
+
 	const FILE_DICT = {"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8}
 	const RANK_DICT = {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8}
 	assert(
@@ -68,6 +69,7 @@ static func alg_to_board_coords(alg: String) -> Vector2i:
 
 static func board_coords_to_alg(board_coords: Vector2i) -> String:
 	# Convert 'board coordinates' to algebraic notation e.g. (1, 1) -> "a1", (2, 3) -> "b3" etc.
+	
 	const FILE_DICT = {1: "a", 2: "b", 3: "c", 4: "d", 5: "e", 6: "f", 7: "g", 8: "h"}
 	const RANK_DICT = {1: "1", 2: "2", 3: "3", 4: "4", 5: "5", 6: "6", 7: "7", 8: "8"}
 	var file: String = FILE_DICT[int(board_coords.x)]

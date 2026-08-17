@@ -1,5 +1,7 @@
 extends TileMapLayer
 
+class_name Board
+
 const WHITE_PAWN_SQUARES = ["a2", "b2", "c2", "d2", "e2", "f2", "g2", "h2"]
 const BLACK_PAWN_SQUARES = ["a7", "b7", "c7", "d7", "e7", "f7", "g7", "h7"]
 const WHITE_KNIGHT_SQUARES = ["b1", "g1"]
@@ -32,11 +34,11 @@ const BLACK_KING_SQUARES = ["e8"]
 # - Keep one dedicated selected piece as an attribute of the board
 
 # Keep track of all pieces in a dict to ensure only one piece sits on a square
-var board_dict: Dictionary[String, Piece] = {}
-var turn: Consts.Colour  # Whose turn is it?
-var last_move_piece: Piece
-var last_move_origin: String
-var last_move_destination: String
+static var board_dict: Dictionary[String, Piece] = {}
+static var turn: Consts.Colour  # Whose turn is it?
+static var last_move_piece: Piece
+static var last_move_origin: String
+static var last_move_destination: String
 var move_indicators: Array[MoveIndicator] = []
 
 # Called when the node enters the scene tree for the first time.
@@ -153,7 +155,7 @@ func remove_move_indicators() -> void:
 func select_piece(piece: Piece) -> void:
 	piece.is_selected = true
 
-func deselect_piece(piece: Piece) -> void:
+static func deselect_piece(piece: Piece) -> void:
 	if piece:
 		piece.is_selected = false
 
@@ -273,8 +275,19 @@ func _on_board_area_input_event(_viewport: Node, event: InputEvent, _shape_idx: 
 			# A piece is already selected and the user clicks on an empty square -> Move or deselect or en passant
 			
 			var potential_moves: Array[String]
-			potential_moves = previously_selected_piece.get_moves(
-				board_dict, last_move_piece, last_move_origin, last_move_destination)
+			if previously_selected_piece.type == Consts.PieceType.PAWN:
+				potential_moves = Moves.get_moves(
+					previously_selected_piece,
+					last_move_piece,
+					last_move_origin,
+					last_move_destination,
+					board_dict,
+				)
+			else:
+				potential_moves = previously_selected_piece.get_moves(
+					board_dict, last_move_piece, last_move_origin, last_move_destination)
+			
+			
 			if alg in potential_moves:
 				# Check en passant conditions:
 
@@ -321,8 +334,17 @@ func _on_board_area_input_event(_viewport: Node, event: InputEvent, _shape_idx: 
 			select_piece(clicked_piece)
 			
 			var potential_moves: Array[String]
-			potential_moves = clicked_piece.get_moves(
-				board_dict, last_move_piece, last_move_origin, last_move_destination)
+			if clicked_piece.type == Consts.PieceType.PAWN:
+				potential_moves = Moves.get_moves(
+					clicked_piece,
+					last_move_piece,
+					last_move_origin,
+					last_move_destination,
+					board_dict,
+				)
+			else:
+				potential_moves = clicked_piece.get_moves(
+					board_dict, last_move_piece, last_move_origin, last_move_destination)
 			
 			for potential_move in potential_moves:
 				print(
@@ -347,8 +369,18 @@ func _on_board_area_input_event(_viewport: Node, event: InputEvent, _shape_idx: 
 				select_piece(clicked_piece)
 
 				var potential_moves: Array[String]
-				potential_moves = clicked_piece.get_moves(
-					board_dict, last_move_piece, last_move_origin, last_move_destination)
+				if clicked_piece.type == Consts.PieceType.PAWN:
+					potential_moves = Moves.get_moves(
+						clicked_piece,
+						last_move_piece,
+						last_move_origin,
+						last_move_destination,
+						board_dict,
+					)
+				else:
+					potential_moves = clicked_piece.get_moves(
+						board_dict, last_move_piece, last_move_origin, last_move_destination)
+
 				for potential_move in potential_moves:
 					print(
 						"Rendering move indicator at %s %s" %
@@ -387,3 +419,7 @@ func _on_board_area_input_event(_viewport: Node, event: InputEvent, _shape_idx: 
 		
 		else:
 			print("UNHANDLED CLICK!!!")
+
+
+static func update_last_move_piece(piece: Piece) -> void:
+	last_move_piece = piece
