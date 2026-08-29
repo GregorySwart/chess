@@ -89,7 +89,6 @@ static func update_turn(turn: Consts.Colour) -> Consts.Colour:
 static func spawn_piece(parent: Node, piece_scene: PackedScene, square: String, board_dict: Dictionary) -> Piece:
 	var piece: Piece = piece_scene.instantiate()
 	piece.position = alg_to_pixel_coords(square)
-	piece.square_alg = square
 	parent.add_child(piece)
 	board_dict[square] = piece
 	return piece
