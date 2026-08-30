@@ -254,10 +254,10 @@ func handle_left_click(event: InputEvent) -> void:
 	print("Clicked %s" % clicked_square)
 	
 	var potential_move_squares: Array[String] = get_potential_move_squares()
+	var current_turn_piece_squares: Array[String] = get_current_turn_piece_squares()
 
 	if not selected_piece:
 		# Click on own piece -> Select the piece and update potential moves
-		var current_turn_piece_squares: Array[String] = get_current_turn_piece_squares()
 		print("%s square pieces: %s" % [Consts.Colour.keys()[turn], current_turn_piece_squares])
 		if clicked_square in current_turn_piece_squares:
 			var clicked_piece: Piece = fetch_piece_at_square(clicked_square)
@@ -268,7 +268,7 @@ func handle_left_click(event: InputEvent) -> void:
 				"Current potential moves: %s" % \
 				str(current_potential_moves.map(func(x: Move) -> String: return x.destination))
 			)
-			# render_move_indicators()
+			return
 
 
 		# Click on opponent piece -> Nothing happens
@@ -288,6 +288,17 @@ func handle_left_click(event: InputEvent) -> void:
 			return
 		
 		# Click on own piece -> Select the piece and update potential moves
+		if clicked_square in current_turn_piece_squares:
+			var clicked_piece: Piece = fetch_piece_at_square(clicked_square)
+			select_piece(clicked_piece)
+
+			update_current_potential_moves(clicked_piece)
+			print(
+				"Current potential moves: %s" % \
+				str(current_potential_moves.map(func(x: Move) -> String: return x.destination))
+			)
+			return
+
 		# Click on square not in current_potential_moves -> handle deselect
 		deselect_piece()
 		update_current_potential_moves(null)
