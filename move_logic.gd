@@ -55,8 +55,11 @@ static func get_pawn_moves(
 	var origin_alg: String = piece.get_square_alg(board_dict)
 	var offset: int
 
+	if piece.get_rank_num(board_dict) in [8, 1]:
+		return potential_moves
+
 	# One step
-	if piece.get_rank_num(board_dict) < 8:
+	if piece.get_rank_num(board_dict) < 8 and piece.get_rank_num(board_dict) > 1:
 		offset = 1 if piece.colour == Consts.Colour.WHITE else -1
 		var target_alg: String = Utils.board_coords_to_alg(Vector2i(current_square.x, current_square.y + offset))
 		if target_alg not in board_dict:
