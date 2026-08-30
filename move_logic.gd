@@ -6,63 +6,38 @@ static func get_moves(
 	last_move_piece: Piece,
 	last_move_origin: String,
 	last_move_destination: String,
-	board_dict: Dictionary[String, Piece],
 ) -> Array[Move]:
 	if piece.type == Consts.PieceType.PAWN:
-		return get_pawn_moves(
-			piece,
-			board_dict,
-		)
+		return get_pawn_moves(piece)
 	if piece.type == Consts.PieceType.KNIGHT:
-		return get_knight_moves(
-			piece,
-			board_dict,
-		)
+		return get_knight_moves(piece)
 	if piece.type == Consts.PieceType.BISHOP:
-		return get_bishop_moves(
-			piece,
-			board_dict,
-		)
+		return get_bishop_moves(piece)
 	if piece.type == Consts.PieceType.ROOK:
-		return get_rook_moves(
-			piece,
-			board_dict,
-		)
+		return get_rook_moves(piece)
 	if piece.type == Consts.PieceType.QUEEN:
-		return get_queen_moves(
-			piece,
-			board_dict,
-		)
+		return get_queen_moves(piece)
 	if piece.type == Consts.PieceType.KING:
-		return get_king_moves(
-			piece,
-			last_move_piece,
-			last_move_origin,
-			last_move_destination,
-			board_dict,
-		)
+		return get_king_moves(piece, last_move_piece, last_move_origin,last_move_destination)
 	
 	push_error("Unhandled move logic in get_moves() - returning empty Array!")
 	return Array()
 
 
-static func get_pawn_moves(
-	piece: Piece,
-	board_dict: Dictionary[String, Piece],
-) -> Array[Move]:
+static func get_pawn_moves(piece: Piece) -> Array[Move]:
 	var potential_moves: Array[Move] = []
-	var current_square: Vector2i = Utils.alg_to_board_coords(piece.get_square_alg(board_dict))
-	var origin_alg: String = piece.get_square_alg(board_dict)
+	var current_square: Vector2i = Utils.alg_to_board_coords(piece.get_square_alg())
+	var origin_alg: String = piece.get_square_alg()
 	var offset: int
 
-	if piece.get_rank_num(board_dict) in [8, 1]:
+	if piece.get_rank_num() in [8, 1]:
 		return potential_moves
 
 	# One step
-	if piece.get_rank_num(board_dict) < 8 and piece.get_rank_num(board_dict) > 1:
+	if piece.get_rank_num() < 8 and piece.get_rank_num() > 1:
 		offset = 1 if piece.colour == Consts.Colour.WHITE else -1
 		var target_alg: String = Utils.board_coords_to_alg(Vector2i(current_square.x, current_square.y + offset))
-		if target_alg not in board_dict:
+		if target_alg not in Board.board_dict:
 			var potential_move: Move = Move.new()
 			potential_move.origin = origin_alg
 			potential_move.destination = target_alg
@@ -73,7 +48,7 @@ static func get_pawn_moves(
 	if not piece.has_moved:
 		offset = 2 if piece.colour == Consts.Colour.WHITE else -2
 		var target_alg: String = Utils.board_coords_to_alg(Vector2i(current_square.x, current_square.y + offset))
-		if target_alg not in board_dict:
+		if target_alg not in Board.board_dict:
 			var potential_move: Move = Move.new()
 			potential_move.origin = origin_alg
 			potential_move.destination = target_alg
@@ -81,12 +56,12 @@ static func get_pawn_moves(
 			potential_moves.append(potential_move)
 	
 	# Captures
-	if piece.get_file_num(board_dict) > 1:
+	if piece.get_file_num() > 1:
 		offset = 1 if piece.colour == Consts.Colour.WHITE else -1
 		var target_board_coords: Vector2i = Vector2i(current_square.x - 1, current_square.y + offset)
 		var target_alg: String = Utils.board_coords_to_alg(target_board_coords)
-		if target_alg in board_dict:
-			var target_piece: Piece = board_dict[target_alg]
+		if target_alg in Board.board_dict:
+			var target_piece: Piece = Board.board_dict[target_alg]
 			if target_piece.colour != piece.colour:
 				var potential_move: Move = Move.new()
 				potential_move.origin = origin_alg
@@ -95,12 +70,12 @@ static func get_pawn_moves(
 
 				potential_moves.append(potential_move)
 	
-	if piece.get_file_num(board_dict) < 8:
+	if piece.get_file_num() < 8:
 		offset = 1 if piece.colour == Consts.Colour.WHITE else -1
 		var target_board_coords: Vector2i = Vector2i(current_square.x + 1, current_square.y + offset)
 		var target_alg: String = Utils.board_coords_to_alg(target_board_coords)
-		if target_alg in board_dict:
-			var target_piece: Piece = board_dict[target_alg]
+		if target_alg in Board.board_dict:
+			var target_piece: Piece = Board.board_dict[target_alg]
 			if target_piece.colour != piece.colour:
 				var potential_move: Move = Move.new()
 				potential_move.origin = origin_alg
@@ -114,40 +89,26 @@ static func get_pawn_moves(
 	return potential_moves
 
 
-static func get_knight_moves(
-	_piece: Piece,
-	_board_dict: Dictionary[String, Piece],
-) -> Array[Move]:
+static func get_knight_moves(_piece: Piece) -> Array[Move]:
 	return []
 
 
-static func get_bishop_moves(
-	_piece: Piece,
-	_board_dict: Dictionary[String, Piece],
-) -> Array[Move]:
+static func get_bishop_moves(_piece: Piece) -> Array[Move]:
 	return []
 
 
-static func get_rook_moves(
-	_piece: Piece,
-	_board_dict: Dictionary[String, Piece],
-) -> Array[Move]:
+static func get_rook_moves(_piece: Piece) -> Array[Move]:
 	return []
 
 
-static func get_queen_moves(
-	_piece: Piece,
-	_board_dict: Dictionary[String, Piece],
-) -> Array[Move]:
+static func get_queen_moves(_piece: Piece) -> Array[Move]:
 	return []
 
 
 static func get_king_moves(
 	_piece: Piece,
 	_last_move_piece: Piece,
-	_last_move_origin: String,
-	_last_move_destination: String,
-	_board_dict: Dictionary[String, Piece],
+	_last_move_origin: String,_last_move_destination: String
 ) -> Array[Move]:
 	return []
 
@@ -182,12 +143,12 @@ static func capture_piece(attacker: Piece, move_obj: Move) -> void:
 	# Standard capture - the attacker occupies the defender's square and the defender is removed from the board
 
 	var defender: Piece = move_obj.capture
-	var attacker_square: String = attacker.get_square_alg(Board.board_dict)
-	var defender_square: String = defender.get_square_alg(Board.board_dict)
+	var attacker_square: String = attacker.get_square_alg()
+	var defender_square: String = defender.get_square_alg()
 
 	print(move_obj.destination)
 	print(Utils.alg_to_pixel_coords(move_obj.destination))
-	print(defender.get_square_alg(Board.board_dict))
+	print(defender.get_square_alg())
 	defender.queue_free()
 	
 	attacker.position = Utils.alg_to_pixel_coords(move_obj.destination)
@@ -206,4 +167,4 @@ static func capture_piece(attacker: Piece, move_obj: Move) -> void:
 
 	Board.capture_sound.play()
 
-	print(attacker.get_square_alg(Board.board_dict))
+	print(attacker.get_square_alg())

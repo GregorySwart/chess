@@ -120,14 +120,6 @@ func _process(_delta: float) -> void:
 		for k in board_dict:
 			var v: Piece = board_dict[k]
 			print("%s: %s (%s)" % [k , v.type, v])
-	
-	if Input.is_action_pressed("m"):
-		var currently_selected_piece: Piece = get_selected_piece()
-		if currently_selected_piece:
-			var potential_moves: Array[String]
-			potential_moves = currently_selected_piece.get_moves(
-				board_dict, last_move_piece, last_move_origin, last_move_destination)
-			print("Potential moves: %s" % str(potential_moves))
 			
 	if Input.is_action_pressed("b"):
 		print("Total pieces in board_dict: %d" % len(board_dict))
@@ -199,7 +191,6 @@ func update_current_potential_moves(piece: Piece) -> void:
 		last_move_piece,
 		last_move_origin,
 		last_move_destination,
-		board_dict
 	)
 
 	render_move_indicators()
