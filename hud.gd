@@ -17,6 +17,7 @@ func _process(delta: float) -> void:
 func _on_start_button_pressed() -> void:
 	$StartButton.hide()
 	$QuitButton.hide()
+	$MainBanner.hide()
 	
 	start_game.emit()
 
