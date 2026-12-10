@@ -287,6 +287,12 @@ func handle_left_click(event: InputEvent) -> void:
 			deselect_piece()
 			return
 		
+		# Click on currently selected own piece -> Deselect it
+		var selected_piece_square: String = selected_piece.get_square_alg()
+		if clicked_square == selected_piece_square:
+			deselect_piece()
+			return
+		
 		# Click on own piece -> Select the piece and update potential moves
 		if clicked_square in current_turn_piece_squares:
 			var clicked_piece: Piece = fetch_piece_at_square(clicked_square)
