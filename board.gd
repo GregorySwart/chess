@@ -54,7 +54,6 @@ func _ready() -> void:
 	turn = Consts.Colour.WHITE
 	capture_sound = get_node("Piece Captured")
 	move_sound = get_node("Piece Moved")
-	board_setup()
 
 
 # TODO Factor board_setup out into a config
